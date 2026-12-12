@@ -79,6 +79,11 @@ export function withLock<T>(fn: () => T): T {
 // ---------- Registration Repository ------------------------------------------
 
 export const RegistrationRepo = {
+  /** Returns all registrations across all events. */
+  findAll(): Registration[] {
+    return readAllRows('registrations').map(rowToRegistration);
+  },
+
   /** Returns all registrations for an event (reads are eventually consistent). */
   findByEvent(eventId: string): Registration[] {
     return readAllRows('registrations')
@@ -135,6 +140,35 @@ export const RegistrationRepo = {
         if (update.waitlistPosition !== undefined) {
           data[i][wlCol] = update.waitlistPosition ?? '';
         }
+        modified = true;
+      }
+    }
+
+    if (modified) {
+      sheet.getRange(1, 1, data.length, data[0].length).setValues(data);
+    }
+  },
+
+  /**
+   * Updates customFields JSON for multiple registrations in a single atomic write.
+   * Call inside withLock().
+   */
+  updateCustomFieldsBatch(updates: Map<string, Record<string, unknown>>): void {
+    if (updates.size === 0) return;
+    const sheet = getSheet('registrations');
+    const data = sheet.getDataRange().getValues();
+    if (data.length < 2) return;
+
+    const headers = data[0].map(String);
+    const idCol = headers.indexOf('id');
+    const cfCol = headers.indexOf('customFields');
+
+    let modified = false;
+    for (let i = 1; i < data.length; i++) {
+      const regId = String(data[i][idCol]);
+      const nextFields = updates.get(regId);
+      if (nextFields !== undefined) {
+        data[i][cfCol] = JSON.stringify(nextFields);
         modified = true;
       }
     }
@@ -200,6 +234,10 @@ export const ScanAuditRepo = {
 // ---------- Event Repository --------------------------------------------------
 
 export const EventRepo = {
+  findAll(): EventRecord[] {
+    return readAllRows('events').map(rowToEvent);
+  },
+
   findById(id: string): EventRecord | undefined {
     return readAllRows('events').filter(r => r.id === id).map(rowToEvent)[0];
   },
