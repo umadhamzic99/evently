@@ -56,7 +56,21 @@ for (const req of reqs) {
 if (failures.length) {
   console.error("Compliance checks failed:\n" + failures.map(f => `- ${f}`).join("\n"));
   process.exit(1);
-} else {
-  console.log("All compliance checks passed.");
-  process.exit(0);
 }
+
+// Verify appsscript.json enforces corporate domain access and non-personal execution identity
+const appsScriptPath = path.resolve(__dirname, "../appsscript.json");
+if (fs.existsSync(appsScriptPath)) {
+  const manifest = JSON.parse(fs.readFileSync(appsScriptPath, "utf-8"));
+  if (manifest?.webapp?.access === "ANYONE") {
+    console.error("Compliance check failed: appsscript.json webapp.access must not be ANYONE.");
+    process.exit(1);
+  }
+  if (manifest?.webapp?.executeAs === "USER_DEPLOYING") {
+    console.error("Compliance check failed: appsscript.json webapp.executeAs must not be USER_DEPLOYING.");
+    process.exit(1);
+  }
+}
+
+console.log("All compliance checks passed.");
+process.exit(0);

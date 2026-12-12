@@ -75,8 +75,8 @@ No external databases, no third-party vendor contracts, and no new security revi
 * **Frontend:** Google Apps Script `HtmlService` Web App running responsive HTML5/WebRTC on mobile Chrome & Safari.
 * **Security & Auth:** Google Workspace corporate Single Sign-On (`@company.com`).
 * **Coordinator Dashboard:** Live operational projection in Google Sheets.
-* **Burst Protection:** Google Cloud Tasks & Pub/Sub.
-* **Audit Warehouse:** Google BigQuery.
+* **Burst Protection (Optional Future GCP):** Google Cloud Tasks & Pub/Sub *(pending GCP approval)*.
+* **Audit Warehouse (Phase 1 Default / Optional Future):** Google Sheets (`scan_audit_log` tab, 12-month retention); BigQuery *(optional future phase, pending GCP approval)*.
 * **Automations:** Google Drive API (PDF certificates) and Gmail API.
 
 ---

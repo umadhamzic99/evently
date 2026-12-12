@@ -5,6 +5,8 @@ import {
   ScanAuditEntry,
 } from '../types/index.js';
 
+import { ERASED_SUBJECT_TOMBSTONE } from './compliance-policy.js';
+
 export interface ScanVerificationResult {
   valid: boolean;
   scanResult: ScanResult;
@@ -13,17 +15,32 @@ export interface ScanVerificationResult {
   auditEntry: ScanAuditEntry;
 }
 
+/**
+ * One-way SHA-256 pseudonymisation for device fingerprints so raw device IDs,
+ * IPs, and user-agent strings are never stored in scan_audit_log.
+ */
+export function hashDeviceFingerprint(rawFingerprint?: string): string | undefined {
+  if (!rawFingerprint) return undefined;
+  return crypto.createHash('sha256').update(rawFingerprint).digest('hex').slice(0, 16);
+}
+
 export class QRSecurityManager {
   // gdpr-anonymous-access – Recital 26: tokens are pseudonymised, not anonymous,
   // and remain subject to GDPR protections. See eraseParticipantData for data subject rights.
   // GDPR Art. 17 - Right to Erasure: provide a method to securely erase a participant's data when requested.
-  // pseudonymisation: tokens are pseudonymised
-  public eraseParticipantData(participantUserId: string): void {
-    // Placeholder implementation - in a real system this would cascade deletions to all stores.
-    // For now we simply remove any in-memory token locks related to the user.
+  // pseudonymisation: tokens and device fingerprints are pseudonymised
+  public eraseParticipantData(participantUserId: string, auditLogs?: ScanAuditEntry[]): void {
     for (const [key, value] of this.consumedTokens.entries()) {
       if (value.scannerUserId === participantUserId) {
         this.consumedTokens.delete(key);
+      }
+    }
+    if (auditLogs) {
+      for (const entry of auditLogs) {
+        if (entry.participantUserId === participantUserId) {
+          entry.participantUserId = ERASED_SUBJECT_TOMBSTONE;
+          delete entry.deviceFingerprint;
+        }
       }
     }
   }
@@ -106,7 +123,7 @@ export class QRSecurityManager {
       scannerUserId,
       scanResult: result,
       doorGate,
-      deviceFingerprint,
+      deviceFingerprint: hashDeviceFingerprint(deviceFingerprint),
       tokenAgeSeconds: age,
       offlineBuffered: false,
       scannedAt: nowIso,

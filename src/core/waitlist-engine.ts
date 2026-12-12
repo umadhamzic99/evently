@@ -4,6 +4,7 @@ import {
   AttendanceLogEntry,
   EventSession,
 } from '../types/index.js';
+import { validateAndFilterCustomFields } from './compliance-policy.js';
 
 export interface RegistrationStore {
   registrations: Registration[];
@@ -75,6 +76,8 @@ export class WaitlistEngine {
     currentRegistrations: Registration[],
     operatorId: string = 'system'
   ): RegisterResult {
+    const sanitizedCustomFields = validateAndFilterCustomFields(customFields);
+
     // 1. Check if user is already enrolled
     const existing = currentRegistrations.find(
       (r) =>
@@ -106,7 +109,7 @@ export class WaitlistEngine {
         isExternal,
         status: 'registered',
         registeredAt: now,
-        customFields,
+        customFields: sanitizedCustomFields,
         qrSecretSalt: secretSalt,
       };
 
@@ -147,7 +150,7 @@ export class WaitlistEngine {
       status: 'waitlisted',
       waitlistPosition: nextPosition,
       registeredAt: now,
-      customFields,
+      customFields: sanitizedCustomFields,
       qrSecretSalt: secretSalt,
     };
 
@@ -287,7 +290,7 @@ export class WaitlistEngine {
     waitlisted.forEach((r) => {
       r.status = 'cancelled';
       r.cancelledAt = now;
-      r.cancellationReason = 'Event waitlist was permanently disabled by coordinator';
+      r.cancellationReason = 'Event waitlist was disabled by coordinator (retained 12 months per retention policy)';
       delete r.waitlistPosition;
 
       logs.push({

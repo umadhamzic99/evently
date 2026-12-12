@@ -189,18 +189,18 @@ CREATE TABLE IF NOT EXISTS attendance_log (
 CREATE INDEX IF NOT EXISTS idx_att_log_reg ON attendance_log(registration_id);
 CREATE INDEX IF NOT EXISTS idx_att_log_event ON attendance_log(event_id);
 
--- 3e. Scan Audit Log (Compliance-Grade Door Verification Log)
+-- 3e. Scan Audit Log (12-Month Retention; Supports GDPR Art. 17 Tombstoning)
 CREATE TABLE IF NOT EXISTS scan_audit_log (
     id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id            UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
     session_id          UUID REFERENCES event_sessions(id) ON DELETE SET NULL,
     registration_id     UUID REFERENCES registrations(id) ON DELETE SET NULL,
-    participant_user_id TEXT NOT NULL,
+    participant_user_id TEXT NOT NULL,                                  -- Workday ID/email for LMS reconciliation; tombstoned to '[ERASED]' on Art. 17 erasure
     scanner_user_id     TEXT NOT NULL,
     scan_result         TEXT NOT NULL
                         CHECK (scan_result IN ('SUCCESS', 'DUPLICATE_REJECTED', 'EXPIRED_TOKEN', 'INVALID_SIGNATURE', 'MANUAL_OVERRIDE', 'UNREGISTERED')),
     door_gate           TEXT NOT NULL,
-    device_fingerprint  TEXT,
+    device_fingerprint  TEXT,                                           -- One-way SHA-256 hash (16 chars) for anti-replay fraud checks; never raw IP/UA
     override_reason     TEXT,                                           -- Mandatory if scan_result = 'MANUAL_OVERRIDE'
     token_age_seconds   INT,
     offline_buffered    BOOLEAN NOT NULL DEFAULT FALSE,
