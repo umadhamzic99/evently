@@ -1,7 +1,7 @@
 # Evently 🎫
 
 > **Fast, screenshot-proof door check-in, automated waitlists, and compliance-grade tracking.**  
-> *100% Google-Native • Zero SaaS Subscriptions • Runs on Google Workspace & Free-Tier GCP*
+> *100% Google Workspace-Native • Zero SaaS Subscriptions • Phase 1 runs on Google Apps Script & Google Sheets (GCP optional)*
 
 [![Tests](https://img.shields.io/badge/tests-19%20passed-brightgreen.svg)]()
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)]()
@@ -17,7 +17,7 @@ Designed for Corporate Learning & Development (L&D) and Enterprise Events, Event
 - **Sub-Second Scans (<200ms)**: Zero-install mobile QR check-in for door volunteers.
 - **Dynamic HMAC QR Security**: Time-stamped, server-signed single-use passes preventing screenshot sharing and replay attacks.
 - **Self-Healing FIFO Waitlist Engine**: Automatic promotion of waitlisted attendees on cancellations with anti-slot-hoarding protection.
-- **Strict Role-Based Access Control (RBAC)**: Clear permission boundaries between Door Volunteers, Registration Leads, and Event Managers with immutable audit trails for manual overrides.
+- **Strict Role-Based Access Control (RBAC)**: Clear permission boundaries between Door Volunteers, Registration Leads, and Event Managers with tamper-evident audit trails (12-month retention, GDPR Art. 17 erasure support) for manual overrides.
 - **Zero SaaS Subscriptions**: Built on Google Workspace (Google Apps Script, Google Sheets, Drive) with a TypeScript codebase that runs both locally (Node.js) and in Google Apps Script.
 
 ---

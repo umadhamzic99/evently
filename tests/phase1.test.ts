@@ -9,6 +9,9 @@ import {
   Registration,
   EventSession,
   UserContext,
+  purgeExpiredSensitiveFields,
+  anonymizeParticipantRecords,
+  ERASED_SUBJECT_TOMBSTONE,
 } from '../src/index.js';
 
 describe('Phase 1 Pillar 1: Event Types & Configuration Registry', () => {
@@ -383,5 +386,95 @@ describe('Phase 1 Pillar 4: Roles & Permissions (RBAC)', () => {
     assert.doesNotThrow(() =>
       RBACGuard.assertAdminPrivileges(manager, 'trigger_lms_sync')
     );
+  });
+});
+
+describe('Security & Data Protection Controls', () => {
+  test('QR scan hashes deviceFingerprint so raw IP/UA is never stored', () => {
+    const qr = new QRSecurityManager('test-secret-key-at-least-16-chars');
+    const token = qr.generateDynamicToken('reg_sec_1', 'evt_sec', 'EMP-701', 3600);
+    const rawFp = '192.168.1.50|Mozilla/5.0';
+    const res = qr.verifyAndConsumeToken(token, 'evt_sec', 'EMP-SCAN', 'Gate 1', rawFp);
+
+    assert.equal(res.valid, true);
+    assert.ok(res.auditEntry.deviceFingerprint);
+    assert.notEqual(res.auditEntry.deviceFingerprint, rawFp);
+    assert.equal(res.auditEntry.deviceFingerprint?.length, 16);
+  });
+
+  test('WaitlistEngine enforces customFields allow-list and 14-day sensitive field purge', () => {
+    const event = createEvent({
+      id: 'evt_ret_1',
+      eventTypeSlug: 'manager_workshop',
+      title: 'Retention Workshop',
+      ownerUserId: 'EMP-01',
+      startDate: '2026-01-01',
+      endDate: '2026-01-02',
+    });
+
+    assert.throws(
+      () =>
+        WaitlistEngine.register(
+          event,
+          'EMP-801',
+          false,
+          { freeform_medical_note: 'secret' },
+          []
+        ),
+      /not on the approved allow-list/
+    );
+
+    const { registration } = WaitlistEngine.register(
+      event,
+      'EMP-802',
+      false,
+      { dietary_preference: 'Vegan', accessibility_needs: 'Ramp', t_shirt_size: 'M' },
+      []
+    );
+
+    const eventsMap = new Map([[event.id, event]]);
+    // 10 days after endDate: sensitive fields must remain
+    const before14 = purgeExpiredSensitiveFields([registration], eventsMap, new Date('2026-01-12T12:00:00Z'));
+    assert.equal(before14, 0);
+    assert.equal(registration.customFields.dietary_preference, 'Vegan');
+
+    // 15 days after endDate: sensitive fields scrubbed, t_shirt_size kept
+    const after14 = purgeExpiredSensitiveFields([registration], eventsMap, new Date('2026-01-18T12:00:00Z'));
+    assert.equal(after14, 1);
+    assert.equal(registration.customFields.dietary_preference, undefined);
+    assert.equal(registration.customFields.accessibility_needs, undefined);
+    assert.equal(registration.customFields.t_shirt_size, 'M');
+  });
+
+  test('GDPR Art. 17 erasure tombstones PII in registrations and append-only audit logs', () => {
+    const event = createEvent({
+      id: 'evt_erase_1',
+      eventTypeSlug: 'manager_workshop',
+      title: 'Erasure Workshop',
+      ownerUserId: 'EMP-01',
+      startDate: '2026-05-01',
+      endDate: '2026-05-01',
+    });
+    const { registration, log } = WaitlistEngine.register(
+      event,
+      'EMP-901',
+      false,
+      { dietary_preference: 'Halal' },
+      [],
+      'EMP-901'
+    );
+    const qr = new QRSecurityManager('test-secret-key-at-least-16-chars');
+    const token = qr.generateDynamicToken(registration.id, event.id, 'EMP-901', 3600);
+    const scan = qr.verifyAndConsumeToken(token, event.id, 'EMP-SCAN', 'Gate A', 'dev-123');
+
+    const summary = anonymizeParticipantRecords('EMP-901', [registration], [log], [scan.auditEntry]);
+    assert.equal(summary.registrationsErased, 1);
+    assert.equal(summary.logsAnonymized, 1);
+    assert.equal(summary.scansAnonymized, 1);
+    assert.equal(registration.participantUserId, ERASED_SUBJECT_TOMBSTONE);
+    assert.deepEqual(registration.customFields, {});
+    assert.equal(log.changedBy, ERASED_SUBJECT_TOMBSTONE);
+    assert.equal(scan.auditEntry.participantUserId, ERASED_SUBJECT_TOMBSTONE);
+    assert.equal(scan.auditEntry.deviceFingerprint, undefined);
   });
 });

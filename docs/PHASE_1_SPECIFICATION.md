@@ -149,7 +149,7 @@ Waitlist promotion behavior is configurable per event:
 
 | Edge Case | Risk | Enforced System Rule |
 | :--- | :--- | :--- |
-| **Irreversible Waitlist Purge** | Accidentally toggling waitlist off could wipe 50 people. | Disabling waitlists on an active event requires a double confirmation dialogue with explicit typing of `"PURGE_WAITLIST"`. A snapshot archive of all removed waitlisted participants is permanently retained in `attendance_log`. |
+| **Irreversible Waitlist Purge** | Accidentally toggling waitlist off could wipe 50 people. | Disabling waitlists on an active event requires a double confirmation dialogue with explicit typing of `"PURGE_WAITLIST"`. A snapshot of removed waitlisted participants is retained in `attendance_log` for **12 months** (subject to GDPR Art. 17 erasure). |
 | **Slot Hoarding / Multi-Session Gaming** | Learners join 4 concurrent breakout sessions. | An anti-gaming validation check restricts learners to **one active registration or waitlist entry per concurrent time slot**. |
 | **High-Demand Session Overflow** | 100 people waitlist for a 20-person workshop. | Organizers can execute **Session Replication & Bulk Waitlist Transfer**, duplicating the session into an overflow time slot (e.g., Session B) and migrating waitlist positions in order. |
 | **Last-Minute Cancellation Deadlock** | A registrant cancels 15 minutes before the event. | Automated promotion sends an urgent SMS/Gmail notification with an RSVP acceptance window (e.g., 10 minutes). If unanswered, it cascades to the next position. |
@@ -184,19 +184,24 @@ When an attendee cannot present a valid QR code (e.g., phone battery died, shatt
    - `OFFLINE_MANUAL_WALKIN`
    - `IDENTITY_VERIFIED_PHOTO_ID`
    - `OTHER` (Requires minimum 10-character free-text explanation).
-3. **Audit Immutability:** Overrides are permanently recorded with `source = 'manual_override'`, logging the operator's user ID, timestamp, and stated reason.
+3. **Audit Integrity & Erasure:** Overrides are recorded in append-only logs with `source = 'manual_override'`, logging the operator's user ID, timestamp, and stated reason for **12 months**. On GDPR Art. 17 erasure, personal identifiers are tombstoned (`[ERASED]`) while preserving aggregate non-PII audit counts.
 
-### 5.3 Audit Log Schema Requirements
-Every scan attempt (successful, rejected, or manual override) produces an immutable entry in `scan_audit_log`:
+### 5.3 Audit Log Schema & Data Protection Rules
+Every scan attempt (successful, rejected, or manual override) produces a tamper-evident entry in `scan_audit_log` (retained for **12 months** for Workday Learning reconciliation and security audit, then purged or tombstoned):
 - `scan_id`: Unique UUID.
 - `event_id` & `session_id`: Targeted scope.
-- `participant_user_id`: Target attendee identifier.
+- `participant_user_id`: Target attendee Workday ID or corporate email (for LMS reconciliation & anti-replay verification; tombstoned to `[ERASED]` on GDPR Art. 17 request).
 - `scanner_user_id`: Operator who scanned the code.
-- `device_fingerprint`: Client device identifier / IP / user agent.
+- `device_fingerprint`: **One-way SHA-256 hash (16 chars)** of client device identifier / IP / user agent—used solely for anti-replay fraud investigation; raw IP/UA strings are never stored.
 - `scan_result`: `SUCCESS`, `DUPLICATE_REJECTED`, `EXPIRED`, `UNAUTHORIZED`, `MANUAL_OVERRIDE`.
 - `door_location`: Gate identifier (e.g., "Main Entrance Gate 2").
 - `scanned_at`: Microsecond-precision timestamp.
 - `offline_buffered`: Boolean indicating whether this scan was processed via offline buffer flush.
+
+### 5.4 Retention, Allow-List & Deployment Security Gates
+- **Sensitive Field Allow-List & 14-Day TTL:** `customFields` strictly enforces an allow-list (`dietary_preference`, `accessibility_needs`, `t_shirt_size`, `emergency_contact`, `accommodation_notes`). Sensitive keys (`dietary_preference`, `accessibility_needs`, `emergency_contact`, `accommodation_notes`) are automatically scrubbed **14 days** after `event.endDate`.
+- **Apps Script Identity & Access:** `appsscript.json` uses `executeAs: "USER_ACCESSING"` and `access: "DOMAIN"` so requests execute under each corporate user's Workspace identity rather than concentrating risk on a single personal deployer account. (`USER_DEPLOYING` is only permitted if a dedicated non-personal shared service account is provisioned by IT.)
+- **Public Prototype Repo Gate:** `.clasp.json` (live `scriptId`) is gitignored and never committed; `npm run check:compliance` verifies no real credentials or unapproved GCP defaults are active before production data use.
 
 ---
 
@@ -228,15 +233,13 @@ Every scan attempt (successful, rejected, or manual override) produces an immuta
 ```
 
 ### 6.1 Multi-Store Data Distribution Strategy
-- **Operational OLTP Store (PostgreSQL / Cloud SQL / Firestore):**
-  - Manages real-time transactional integrity, waitlist FIFO concurrency, and atomic registration locks.
-- **Analytical Warehouse (BigQuery):**
-  - Consumes buffered event logs and attendance records.
-  - Partitioned by `DATE(start_date)` and clustered by `event_type_slug, status`.
-  - Supports executive dashboards, no-show rate analytics, and LMS batch exports.
-- **Operational Coordinator Surface (Google Sheets):**
-  - Periodically synchronized via scheduled Apps Script batch updates.
-  - Never acts as the write target for mobile scanners.
+- **Phase 1 Default Store (Google Sheets + Apps Script):**
+  - Approved Google Workspace-native operational store (`events`, `registrations`, `attendance_log`, `scan_audit_log`) with `LockService` concurrency protection and `CacheService` deduplication.
+- **Optional Operational OLTP Store (PostgreSQL / Cloud SQL — Future Phase):**
+  - Available in `schemas/postgres_schema.sql` for high-scale transactional deployments.
+- **Optional Analytical Warehouse (BigQuery — Pending GYG GCP Approval):**
+  - *Not enabled by default.* Requires formal InfoSec/GCP service approval before ingesting production data.
+  - Partitioned by `DATE(start_date)` with 365-day partition expiration on `scan_audit_log`.
 
 ---
 

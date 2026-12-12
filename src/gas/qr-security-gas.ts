@@ -46,6 +46,13 @@ function randomHex(bytes: number): string {
   ).getBytes()).replace(/[^a-f0-9]/gi, '').substring(0, bytes * 2);
 }
 
+/** One-way SHA-256 pseudonymisation for device fingerprints in GAS. */
+function hashDeviceFingerprintGas(rawFingerprint?: string): string | undefined {
+  if (!rawFingerprint) return undefined;
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, rawFingerprint);
+  return Utilities.base64EncodeWebSafe(digest).replace(/[^a-zA-Z0-9]/g, '').slice(0, 16);
+}
+
 export class GasQRSecurityManager {
   private secretKey: string;
 
@@ -102,7 +109,7 @@ export class GasQRSecurityManager {
       scannerUserId,
       scanResult: result,
       doorGate,
-      deviceFingerprint,
+      deviceFingerprint: hashDeviceFingerprintGas(deviceFingerprint),
       tokenAgeSeconds: age,
       offlineBuffered: false,
       scannedAt: nowIso,
