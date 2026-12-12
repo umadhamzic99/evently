@@ -19,6 +19,7 @@
 import { ManualOverrideReason, UserRole, RegistrationStatus } from '../types/index.js';
 import { RBACGuard, UserContext } from '../core/rbac-guard.js';
 import { WaitlistEngine } from '../core/waitlist-engine.js';
+import { purgeExpiredSensitiveFields } from '../core/compliance-policy.js';
 import { GasQRSecurityManager } from './qr-security-gas.js';
 import {
   withLock,
@@ -407,6 +408,30 @@ function apiGetEventDashboard(paramsInput: string | DashboardParams): GoogleApps
   }
 }
 
+// ---------- runDailyRetentionPurge --------------------------------------------
+// Attach a daily time-driven Apps Script trigger to this function to scrub
+// dietary/accessibility/emergency fields 14 days after event.endDate.
+function runDailyRetentionPurge(): { scrubbed: number } {
+  return withLock(() => {
+    const eventsById = new Map(EventRepo.findAll().map(e => [e.id, e]));
+    const regs = RegistrationRepo.findAll();
+    const before = new Map(regs.map(r => [r.id, JSON.stringify(r.customFields)]));
+
+    const scrubbed = purgeExpiredSensitiveFields(regs, eventsById);
+    if (scrubbed > 0) {
+      const updates = new Map<string, Record<string, unknown>>();
+      for (const r of regs) {
+        if (JSON.stringify(r.customFields) !== before.get(r.id)) {
+          updates.set(r.id, r.customFields);
+        }
+      }
+      RegistrationRepo.updateCustomFieldsBatch(updates);
+    }
+
+    return { scrubbed };
+  });
+}
+
 // ---------- setupEventlySheet -------------------------------------------------
 // Run once to initialize tabs, headers, formatting, and script properties.
 function setupEventlySheet(sheetId?: string): string {
@@ -426,4 +451,5 @@ globalThis['apiManualOverride']      = apiManualOverride;
 globalThis['apiRegisterWalkIn']      = apiRegisterWalkIn;
 globalThis['apiCancelRegistration']  = apiCancelRegistration;
 globalThis['apiGetEventDashboard']   = apiGetEventDashboard;
+globalThis['runDailyRetentionPurge'] = runDailyRetentionPurge;
 globalThis['setupEventlySheet']      = setupEventlySheet;
