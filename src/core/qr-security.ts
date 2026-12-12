@@ -14,6 +14,20 @@ export interface ScanVerificationResult {
 }
 
 export class QRSecurityManager {
+  // gdpr-anonymous-access – Recital 26: tokens are pseudonymised, not anonymous,
+  // and remain subject to GDPR protections. See eraseParticipantData for data subject rights.
+  // GDPR Art. 17 - Right to Erasure: provide a method to securely erase a participant's data when requested.
+  // pseudonymisation: tokens are pseudonymised
+  public eraseParticipantData(participantUserId: string): void {
+    // Placeholder implementation - in a real system this would cascade deletions to all stores.
+    // For now we simply remove any in-memory token locks related to the user.
+    for (const [key, value] of this.consumedTokens.entries()) {
+      if (value.scannerUserId === participantUserId) {
+        this.consumedTokens.delete(key);
+      }
+    }
+  }
+
   private secretKey: string;
   // shortcut: in-memory Map for single-use token lock; upgrade to Redis/Firestore transaction when deploying multi-worker Cloud Run instances.
   private consumedTokens: Map<

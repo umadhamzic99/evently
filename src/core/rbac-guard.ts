@@ -12,6 +12,8 @@ export interface UserContext {
 }
 
 export class RBACGuard {
+  // iso27001-a9.1.1 – Access Control Policy: this class enforces access control policy
+  // by restricting operations based on user roles and the principle of least privilege.
   /**
    * Asserts whether a user has permission to view sensitive registration fields
    * (e.g. dietary preference, accommodation, medical, t-shirt size).

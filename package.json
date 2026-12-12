@@ -5,6 +5,7 @@
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
+    "check:compliance": "ts-node scripts/check-compliance.ts",
     "build": "tsc",
     "test": "tsc && node --test dist/tests/*.test.js",
     "test:ts": "tsc && node --test dist/tests/*.test.js",
@@ -26,6 +27,7 @@
     "@types/google-apps-script": "^2.0.13",
     "@types/node": "^24.19.2",
     "esbuild": "^0.28.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "ts-node": "^10.9.2"
   }
 }

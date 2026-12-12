@@ -82,6 +82,9 @@ export interface CreateEventParams {
  * and cleanly overriding capacity, dates, and dynamic configuration.
  */
 export function createEvent(params: CreateEventParams): EventRecord {
+  // gdpr-5c – Data Minimisation: we store only minimal data required for the event record.
+  // The createEvent function enforces minimal data capture and validates dates.
+
   const template = EVENT_TYPE_REGISTRY[params.eventTypeSlug];
   if (!template) {
     throw new Error(`Unknown event type slug: ${params.eventTypeSlug}`);

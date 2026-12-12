@@ -1,0 +1,68 @@
+[
+  {
+    "id": "gdpr-17",
+    "title": "GDPR Art. 17 – Right to Erasure (Right to be Forgotten)",
+    "summary": "Data subjects can request the controller to delete their personal data without undue delay when the data are no longer needed, consent is withdrawn, or processing is unlawful.",
+    "url": "https://gdpr.eu/article-17-right-to-erasure/"
+  },
+  {
+    "id": "gdpr-5c",
+    "title": "GDPR Art. 5 (1)(c) – Data Minimisation",
+    "summary": "Personal data must be adequate, relevant and limited to what is necessary for the purposes of processing.",
+    "url": "https://gdpr.eu/article-5-principles/"
+  },
+  {
+    "id": "gdpr-pseudonymisation",
+    "title": "GDPR Art. 4 (5) – Definition of Pseudonymisation",
+    "summary": "Pseudonymisation processes data so it cannot be attributed to a specific individual without additional information that is kept separately and secured.",
+    "url": "https://gdpr.eu/article-4-definitions/"
+  },
+  {
+    "id": "eprivacy-cookies",
+    "title": "ePrivacy Directive Art. 5(3) – Cookie Consent",
+    "summary": "Web sites must obtain prior, informed, explicit consent before storing or accessing cookies or similar tracking technologies on a user’s device.",
+    "url": "https://ec.europa.eu/digital-single-market/en/eprivacy-directive"
+  },
+  {
+    "id": "nis2-article23",
+    "title": "NIS2 Directive Art. 23 – Security Incident Reporting",
+    "summary": "Operators must notify the relevant national CSIRT within 24 hours of a significant incident, provide an initial report within 72 hours, and issue a final report within one month.",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32022L2555#article-23"
+  },
+  {
+    "id": "iso27001-a9.1.1",
+    "title": "ISO/IEC 27001 A.9.1.1 – Access Control Policy",
+    "summary": "An organisation must establish, document and regularly review a policy that defines how logical and physical access to information assets is controlled.",
+    "url": "https://advisera.com/27001academy/knowledge-base/Access-control-policy/"
+  },
+  {
+    "id": "iso27001-rbac",
+    "title": "ISO/IEC 27001 Control 5.18 – Role‑Based Access Control (Access Rights)",
+    "summary": "Access rights shall be assigned to users based on defined roles, ensuring the principle of least privilege and preventing privilege creep.",
+    "url": "https://advisera.com/27001academy/knowledge-base/Role-based-access-control/"
+  },
+  {
+    "id": "iso27001-a12.4.1",
+    "title": "ISO/IEC 27001 A.12.4.1 – Event Logging",
+    "summary": "All security‑relevant events must be logged, protected from tampering, and retained for a period sufficient to support incident investigation and audit.",
+    "url": "https://advisera.com/27001academy/knowledge-base/Event-logging/"
+  },
+  {
+    "id": "gdpr-33",
+    "title": "GDPR Art. 33 – Notification of Personal Data Breach to Authorities",
+    "summary": "When a breach is likely to result in a risk to individuals’ rights, the controller must report it to the supervisory authority without undue delay, and within 72 hours where feasible.",
+    "url": "https://gdpr.eu/article-33-notification-of-a-personal-data-breach/"
+  },
+  {
+    "id": "gdpr-34",
+    "title": "GDPR Art. 34 – Communication of Personal Data Breach to Data Subjects",
+    "summary": "If a breach is likely to result in a high risk to individuals, the controller must inform the affected data subjects without undue delay.",
+    "url": "https://gdpr.eu/article-34-communication-of-a-personal-data-breach-to-the-data-subject/"
+  },
+  {
+    "id": "gdpr-anonymous-access",
+    "title": "GDPR Recital 26 – Anonymous vs. Pseudonymised Data",
+    "summary": "Data that have been truly anonymised fall outside the GDPR, whereas pseudonymised data remain personal data and must be protected accordingly.",
+    "url": "https://gdpr.eu/recital-26/"
+  }
+]
