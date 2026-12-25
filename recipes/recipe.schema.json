@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Event recipe",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "audience",
+    "steps"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "audience": {
+      "type": "object",
+      "required": [
+        "capacity"
+      ],
+      "properties": {
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1500
+        },
+        "waitlist": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "description": "'registration' or the id of a source plugin; preflight checks it against plugins/"
+              },
+              "ref": {
+                "type": "string",
+                "description": "sheet range or group email, depending on source"
+              },
+              "of": {
+                "type": "string",
+                "description": "pending only: the list this is derived from"
+              },
+              "waitingFor": {
+                "type": "string",
+                "description": "pending only: what they have not done yet: survey.<id>"
+              },
+              "messages": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "registration lists only: template ids for the three sign-up moments. Reviewed once at go-live, then sent automatically.",
+                "properties": {
+                  "registered": {
+                    "type": "string"
+                  },
+                  "waitlisted": {
+                    "type": "string"
+                  },
+                  "promoted": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "at",
+          "duration"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "at": {
+            "$ref": "#/$defs/relTime"
+          },
+          "duration": {
+            "$ref": "#/$defs/duration"
+          },
+          "track": {
+            "type": "string"
+          },
+          "needsRoom": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "surveys": {
+      "type": "array",
+      "description": "A survey is a Google Form plus an email with its link. Each event gets its own copy of the form, so responses never mix between events.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "form"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "used in templates as {{survey.<id>}}"
+          },
+          "form": {
+            "type": "string",
+            "description": "master form this recipe copies"
+          },
+          "identified": {
+            "type": "boolean",
+            "default": false,
+            "description": "needs the identified_surveys plugin: personal link, and the hub records who responded"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "duration": {
+      "type": "string",
+      "pattern": "^\\d+[mhdw]$"
+    },
+    "relTime": {
+      "type": "string",
+      "pattern": "^(start|end|deadline|session:[a-z0-9-]+)[+-]\\d+[mhdw]$",
+      "description": "anchor + offset, e.g. start-14d, session:kickoff+1d"
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "id",
+        "at",
+        "do"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "at": {
+          "$ref": "#/$defs/relTime"
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^\\d\\d:\\d\\d$"
+        },
+        "do": {
+          "type": "string",
+          "description": "id of an action plugin; preflight checks it against plugins/"
+        },
+        "with": {
+          "type": "object",
+          "description": "validated by the action's own sub-schema"
+        },
+        "to": {
+          "type": "string",
+          "description": "segment id or 'all'"
+        },
+        "mode": {
+          "enum": [
+            "auto",
+            "approve"
+          ],
+          "default": "approve",
+          "description": "approve = queued for one-click OK (default); auto = sends itself once the event is live"
+        },
+        "ifLate": {
+          "enum": [
+            "ask",
+            "send",
+            "skip"
+          ],
+          "default": "ask",
+          "description": "what to do if the step is overdue (by more than the company grace period) when first noticed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "manifestVersion": 1,
+  "id": "self_scan",
+  "kind": "checkin",
+  "name": "Self scan (Workspace sign-in)",
+  "version": "1.0.0",
+  "description": "Attendee scans the door QR; their Workspace sign-in is their identity. No emails needed.",
+  "handler": "selfScanCheckin",
+  "settings": {
+    "type": "object",
+    "properties": {
+      "doorCodeSeconds": {
+        "type": "integer",
+        "minimum": 10,
+        "default": 60,
+        "title": "Door code refresh (seconds)"
+      },
+      "domain": {
+        "type": "string",
+        "title": "Allowed email domain"
+      }
+    }
+  },
+  "requires": {
+    "webApp": true,
+    "scopes": [
+      "https://www.googleapis.com/auth/userinfo.email"
+    ]
+  },
+  "cost": {
+    "emailsPerRecipient": 0
+  }
+}

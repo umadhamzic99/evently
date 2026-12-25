@@ -1,0 +1,5 @@
+Subject: Reminder: Leading through change
+
+Hi {{First name}},
+
+Workshop 2 is on {{session.workshop-2.date}} at {{session.workshop-2.time}}, in {{session.workshop-2.location}}.

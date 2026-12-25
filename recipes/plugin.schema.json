@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plugin manifest",
+  "type": "object",
+  "required": [
+    "manifestVersion",
+    "id",
+    "kind",
+    "name",
+    "version",
+    "handler"
+  ],
+  "properties": {
+    "manifestVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "the verb used in a recipe's 'do:' or a segment's 'source:'"
+    },
+    "kind": {
+      "enum": [
+        "action",
+        "source",
+        "template",
+        "tracker"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "handler": {
+      "type": "string",
+      "description": "name of the function registered in the engine"
+    },
+    "settings": {
+      "type": "object",
+      "description": "JSON Schema for the recipe's 'with' block. The UI form is generated from this.",
+      "required": [
+        "type",
+        "properties"
+      ]
+    },
+    "requires": {
+      "type": "object",
+      "description": "Shown to the admin at install time. Scopes end up in appsscript.json.",
+      "properties": {
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "description": "Quota use, so the planner can show the daily budget. Only on send_email and calendar_block (rule 7).",
+      "properties": {
+        "emailsPerRecipient": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "calendarEventsPerRun": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "reads": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "state columns this plugin needs another plugin to record"
+    },
+    "writes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "state columns this plugin records in the Sheet"
+    }
+  }
+}

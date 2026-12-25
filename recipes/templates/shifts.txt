@@ -1,0 +1,5 @@
+Subject: Volunteer shifts for {{event.name}}
+
+Hello team,
+
+Shifts for {{event.name}} are attached. Contact {{role.organiser}} to swap.

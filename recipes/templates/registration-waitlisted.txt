@@ -1,0 +1,5 @@
+Subject: You are on the waitlist for {{event.name}}
+
+Hi {{First name}},
+
+{{event.name}} is full right now. You are on the waitlist and we will email you if a place opens up.

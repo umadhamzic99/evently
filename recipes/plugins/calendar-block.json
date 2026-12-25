@@ -1,0 +1,47 @@
+{
+  "manifestVersion": 1,
+  "id": "calendar_block",
+  "kind": "action",
+  "name": "Calendar block",
+  "version": "1.0.0",
+  "description": "Creates ONE shared calendar event for a session and adds the target segments as guests. Group segments (a department or company-wide alias) are added as a single guest, so members each see the event on their own calendar. Never creates per-person events.",
+  "handler": "calendarBlock",
+  "settings": {
+    "type": "object",
+    "required": [
+      "session"
+    ],
+    "properties": {
+      "session": {
+        "type": "string",
+        "title": "Session id from the recipe"
+      },
+      "title": {
+        "type": "string",
+        "title": "Title (defaults to the session title)"
+      },
+      "location": {
+        "type": "string"
+      },
+      "meet": {
+        "type": "boolean",
+        "default": false,
+        "title": "Add a Google Meet link"
+      },
+      "notifyGuests": {
+        "type": "boolean",
+        "default": true,
+        "title": "Email invitations"
+      }
+    }
+  },
+  "requires": {
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar.events"
+    ]
+  },
+  "cost": {
+    "emailsPerRecipient": 0,
+    "calendarEventsPerRun": 1
+  }
+}

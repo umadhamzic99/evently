@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "id": "new-leader-experience",
+  "name": "Leadership Program",
+  "description": "ASSUMED SHAPE: 6-week cohort program, 3 workshops. Replace with the real Program structure.",
+  "audience": {
+    "capacity": 25,
+    "waitlist": {
+      "enabled": true
+    },
+    "segments": [
+      {
+        "id": "leaders",
+        "label": "New leaders",
+        "source": "registration"
+      },
+      {
+        "id": "managers",
+        "label": "Their managers",
+        "source": "sheet_list",
+        "ref": "Managers!A:B"
+      },
+      {
+        "id": "feedback-pending",
+        "label": "Not yet given feedback",
+        "source": "pending",
+        "of": "leaders",
+        "waitingFor": "survey.session-feedback"
+      }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "kickoff",
+      "title": "Kickoff",
+      "at": "start+0d",
+      "duration": "3h",
+      "needsRoom": true
+    },
+    {
+      "id": "workshop-2",
+      "title": "Leading through change",
+      "at": "start+14d",
+      "duration": "3h",
+      "needsRoom": true
+    },
+    {
+      "id": "workshop-3",
+      "title": "Coaching",
+      "at": "start+28d",
+      "duration": "3h",
+      "needsRoom": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "welcome",
+      "at": "start-14d",
+      "time": "09:00",
+      "do": "send_email",
+      "to": "leaders",
+      "with": {
+        "template": "program-welcome"
+      }
+    },
+    {
+      "id": "manager-heads-up",
+      "at": "start-14d",
+      "do": "send_email",
+      "to": "managers",
+      "with": {
+        "template": "program-manager-intro"
+      }
+    },
+    {
+      "id": "block-kickoff",
+      "at": "start-7d",
+      "do": "calendar_block",
+      "to": "leaders",
+      "with": {
+        "session": "kickoff"
+      }
+    },
+    {
+      "id": "remind-w2",
+      "at": "session:workshop-2-2d",
+      "do": "send_email",
+      "to": "leaders",
+      "with": {
+        "template": "program-reminder"
+      },
+      "ifLate": "skip"
+    },
+    {
+      "id": "survey-w2",
+      "at": "session:workshop-2+1d",
+      "do": "send_email",
+      "to": "leaders",
+      "with": {
+        "template": "program-session-feedback"
+      }
+    },
+    {
+      "id": "final-survey",
+      "at": "end+1d",
+      "do": "send_email",
+      "to": "all",
+      "with": {
+        "template": "program-final-feedback"
+      },
+      "mode": "auto"
+    },
+    {
+      "id": "survey-w2-reminder",
+      "at": "session:workshop-2+4d",
+      "do": "send_email",
+      "to": "feedback-pending",
+      "with": {
+        "template": "program-feedback-reminder"
+      },
+      "ifLate": "skip"
+    }
+  ],
+  "surveys": [
+    {
+      "id": "session-feedback",
+      "form": "program-session-feedback",
+      "identified": true
+    },
+    {
+      "id": "final",
+      "form": "program-final"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Subject: Save the date: {{event.name}}
+
+Hi {{First name}},
+
+{{event.name}} runs {{event.start}} to {{event.end}}.

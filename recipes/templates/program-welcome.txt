@@ -1,0 +1,6 @@
+Subject: Welcome to {{event.name}}, {{First name}}
+
+Hi {{First name}},
+
+Your first session is on {{session.kickoff.date}} at {{session.kickoff.time}} in {{session.kickoff.location}}.
+Questions? Reply to {{role.organiser}}.
