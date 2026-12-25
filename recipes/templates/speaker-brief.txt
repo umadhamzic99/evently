@@ -1,0 +1,5 @@
+Subject: Speaker brief for {{event.name}}
+
+Hi {{First name}},
+
+Your session details are in the attached schedule. Contact {{role.organiser}} with any changes.

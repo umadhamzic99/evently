@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "id": "conference-1500",
+  "name": "Conference (up to 1,500 attendees)",
+  "audience": {
+    "capacity": 1500,
+    "waitlist": {
+      "enabled": true
+    },
+    "segments": [
+      {
+        "id": "attendees",
+        "label": "Attendees",
+        "source": "registration",
+        "messages": {
+          "registered": "registration-confirmed",
+          "waitlisted": "registration-waitlisted",
+          "promoted": "registration-promoted"
+        }
+      },
+      {
+        "id": "speakers",
+        "label": "Speakers",
+        "source": "sheet_list",
+        "ref": "Speakers!A:C"
+      },
+      {
+        "id": "volunteers",
+        "label": "Volunteers",
+        "source": "sheet_list",
+        "ref": "Volunteers!A:C"
+      },
+      {
+        "id": "company",
+        "label": "Whole company",
+        "source": "group_address",
+        "ref": "all-company@example.com"
+      }
+    ]
+  },
+  "sessions": [
+    {
+      "id": "keynote",
+      "title": "Opening keynote",
+      "at": "start+0d",
+      "duration": "60m"
+    },
+    {
+      "id": "track-a-1",
+      "title": "Track A: talk 1",
+      "at": "start+1d",
+      "duration": "45m",
+      "track": "A",
+      "needsRoom": true
+    },
+    {
+      "id": "track-b-1",
+      "title": "Track B: talk 1",
+      "at": "start+1d",
+      "duration": "45m",
+      "track": "B",
+      "needsRoom": true
+    }
+  ],
+  "steps": [
+    {
+      "id": "company-announce",
+      "at": "start-45d",
+      "do": "send_email",
+      "to": "company",
+      "with": {
+        "template": "company-announce"
+      }
+    },
+    {
+      "id": "save-the-date",
+      "at": "start-60d",
+      "do": "send_email",
+      "to": "all",
+      "with": {
+        "template": "save-the-date"
+      },
+      "ifLate": "ask"
+    },
+    {
+      "id": "speaker-brief",
+      "at": "start-14d",
+      "do": "send_email",
+      "to": "speakers",
+      "with": {
+        "template": "speaker-brief"
+      }
+    },
+    {
+      "id": "volunteer-shifts",
+      "at": "start-7d",
+      "do": "send_email",
+      "to": "volunteers",
+      "with": {
+        "template": "shifts"
+      }
+    },
+    {
+      "id": "feedback",
+      "at": "end+1d",
+      "do": "send_email",
+      "to": "attendees",
+      "with": {
+        "template": "conference-feedback"
+      }
+    }
+  ],
+  "surveys": [
+    {
+      "id": "feedback",
+      "form": "conference-feedback"
+    }
+  ]
+}

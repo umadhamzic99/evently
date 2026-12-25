@@ -1,0 +1,5 @@
+Subject: {{Leader name}} is joining {{event.name}}
+
+Hi {{First name}},
+
+{{Leader name}} is part of {{event.name}}, starting {{event.start}}. Here is how you can support them.

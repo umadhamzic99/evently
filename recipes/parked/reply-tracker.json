@@ -1,0 +1,22 @@
+{
+  "manifestVersion": 1,
+  "id": "reply_tracker",
+  "kind": "tracker",
+  "name": "Reply and bounce tracker",
+  "version": "1.0.0",
+  "description": "Saves each send's message and thread ids, then checks for replies and undeliverable notices on the tick.",
+  "handler": "replyTracker",
+  "settings": {
+    "type": "object",
+    "properties": {}
+  },
+  "requires": {
+    "scopes": [
+      "https://mail.google.com/"
+    ]
+  },
+  "writes": [
+    "replied",
+    "bounced"
+  ]
+}

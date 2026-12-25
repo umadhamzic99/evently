@@ -1,0 +1,6 @@
+{
+  "avoidNonWorkingDays": true,
+  "graceHours": 24,
+  "timezone": "Europe/London",
+  "holidays": ["2027-03-26", "2027-03-29"]
+}

@@ -1,0 +1,5 @@
+Subject: How was Workshop 2, {{First name}}?
+
+Hi {{First name}},
+
+Thanks for joining. Two minutes of feedback helps us improve: {{survey.session-feedback}}

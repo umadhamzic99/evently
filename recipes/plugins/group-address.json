@@ -1,0 +1,21 @@
+{
+  "manifestVersion": 1,
+  "id": "group_address",
+  "kind": "source",
+  "name": "Group address",
+  "version": "1.0.0",
+  "description": "One address (a department or company-wide alias). One shared message, so no personal fields.",
+  "handler": "group_address",
+  "settings": {
+    "type": "object",
+    "required": [
+      "address"
+    ],
+    "properties": {
+      "address": {
+        "type": "string",
+        "format": "email"
+      }
+    }
+  }
+}

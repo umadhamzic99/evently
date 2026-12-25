@@ -1,0 +1,5 @@
+Subject: {{event.name}} is coming
+
+Hello everyone,
+
+{{event.name}} takes place {{event.start}} to {{event.end}}. Details to follow.

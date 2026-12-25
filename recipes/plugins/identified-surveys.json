@@ -1,0 +1,22 @@
+{
+  "manifestVersion": 1,
+  "id": "identified_surveys",
+  "kind": "tracker",
+  "name": "Identified surveys",
+  "version": "1.0.0",
+  "description": "Gives each person a personal prefilled survey link and records who has responded by matching the form's response Sheet. Default surveys are anonymous without this plugin.",
+  "handler": "identifiedSurveys",
+  "settings": {
+    "type": "object",
+    "properties": {}
+  },
+  "requires": {
+    "scopes": [
+      "https://www.googleapis.com/auth/forms",
+      "https://www.googleapis.com/auth/spreadsheets"
+    ]
+  },
+  "writes": [
+    "responded"
+  ]
+}

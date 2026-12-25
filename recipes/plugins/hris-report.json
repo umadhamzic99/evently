@@ -1,0 +1,45 @@
+{
+  "manifestVersion": 1,
+  "id": "hris_report",
+  "kind": "source",
+  "name": "HR system report (any HR system)",
+  "version": "1.0.0",
+  "description": "Pulls a list of people from a report in your HR system (who should be invited, with name, team, manager). The result is SNAPSHOTTED into a tab when the event goes live and on request, so the tick never calls the HR system. Registration can then be limited to people on this list.",
+  "handler": "hrisReport",
+  "settings": {
+    "type": "object",
+    "required": [
+      "reportUrl",
+      "credentialName",
+      "emailColumn"
+    ],
+    "properties": {
+      "reportUrl": {
+        "type": "string",
+        "format": "uri",
+        "title": "Report URL (returns CSV or JSON)"
+      },
+      "credentialName": {
+        "type": "string",
+        "title": "Name of the Script Property holding the login. Never the secret itself."
+      },
+      "emailColumn": {
+        "type": "string",
+        "title": "Column holding the work email"
+      },
+      "refresh": {
+        "enum": [
+          "go_live",
+          "daily",
+          "manual"
+        ],
+        "default": "go_live"
+      }
+    }
+  },
+  "requires": {
+    "scopes": [
+      "https://www.googleapis.com/auth/script.external_request"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "program-cohort-4",
+  "recipe": "new-leader-experience",
+  "name": "Leadership Program, Cohort 4",
+  "status": "draft",
+  "start": "2027-03-02",
+  "end": "2027-04-13",
+  "startTime": "09:30",
+  "timezone": "Europe/London",
+  "sessions": {
+    "kickoff": {
+      "time": "09:30",
+      "location": "Room TBD"
+    },
+    "workshop-2": {
+      "time": "13:00",
+      "location": "Room TBD"
+    }
+  },
+  "roles": {
+    "organiser": "organiser@example.com"
+  },
+  "stepOverrides": {
+    "final-survey": {
+      "mode": "approve"
+    }
+  }
+}

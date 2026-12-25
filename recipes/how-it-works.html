@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the event hub works</title>
+<meta name="claude:search" content="A one-page picture of a Google Sheet based event coordination hub. It shows the parts (recipe, event, plugins, hub Sheet), one pass of the 15-minute timer, a dated timeline for a six-week leadership programme with a survey follow-up, and where a person stays in control. Read-only explainer with diagrams, also called an architecture overview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: four numbered sections, each one picture and one caption. Calm paper ground, indigo for structure, amber for "waiting on a person", green for "done / sent". */
+:root{
+  --paper:#f7f6f2; --card:#ffffff; --ink:#1d2433; --muted:#5b6475; --line:#d8d6cc;
+  --indigo:#3a3fa0; --indigo-soft:#e6e7f6; --amber:#b25e00; --amber-soft:#fbeed8; --green:#1f7a4d; --green-soft:#dff1e7;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif; --body:"Source Sans 3","Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#14171f; --card:#1d222d; --ink:#eceff6; --muted:#a3acbd; --line:#323a4b;
+    --indigo:#9ea4ff; --indigo-soft:#262b4d; --amber:#f0b462; --amber-soft:#3a2b14; --green:#6ed3a1; --green-soft:#17332a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14171f; --card:#1d222d; --ink:#eceff6; --muted:#a3acbd; --line:#323a4b;
+  --indigo:#9ea4ff; --indigo-soft:#262b4d; --amber:#f0b462; --amber-soft:#3a2b14; --green:#6ed3a1; --green-soft:#17332a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 var(--body)}
+main{max-width:980px;margin:0 auto;padding:32px 16px 64px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:24px;margin-bottom:6px}
+h3{font-size:17px;margin-bottom:4px}
+.lead{color:var(--muted);max-width:62ch;margin:8px 0 0}
+section{margin-top:48px}
+.sub{color:var(--muted);margin:0 0 16px;max-width:65ch}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--indigo);color:var(--paper);font:700 16px var(--display);margin-right:10px;vertical-align:2px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card p{margin:0;color:var(--muted);font-size:16px}
+.tag{display:inline-block;font:600 12px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--indigo);margin-bottom:4px}
+.ex{margin-top:8px!important;font-size:15px!important;color:var(--ink)!important}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pill{background:var(--indigo-soft);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:15px}
+.pill.off{background:transparent;border:1.5px dashed var(--muted);color:var(--muted)}
+.kind{margin-top:10px;font-size:15px;color:var(--muted)}
+.kind b{color:var(--ink)}
+.join{text-align:center;color:var(--muted);font-size:15px;margin:10px 0}
+.hub{border:2px solid var(--indigo);border-radius:12px;padding:14px 16px;background:var(--card)}
+.hub .row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:10px}
+.tab{background:var(--indigo-soft);border-radius:8px;padding:10px 12px;font-size:16px}
+.tab.state{background:var(--green-soft)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 52px;position:relative;min-height:84px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--indigo);color:var(--paper);display:grid;place-items:center;font:700 14px var(--display)}
+.steps li b{display:block}
+.steps li span{color:var(--muted);font-size:15.5px}
+.steps li.person{border-color:var(--amber);background:var(--amber-soft)}
+.steps li.person::before{background:var(--amber)}
+.note{margin-top:12px;font-size:15.5px;color:var(--muted);max-width:70ch}
+figure{margin:0}
+figcaption{margin-top:10px;color:var(--muted);font-size:15.5px;max-width:72ch}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+svg{display:block;max-width:none}
+svg text{font-family:var(--body);fill:var(--ink)}
+.ax{stroke:var(--muted);stroke-width:2}
+.lead-line{stroke:var(--line);stroke-width:1.5;stroke-dasharray:3 3}
+.sess{fill:var(--indigo)}
+.d-step{fill:var(--green);stroke:var(--paper);stroke-width:2}
+.d-wait{fill:var(--amber);stroke:var(--paper);stroke-width:2}
+.d-flup{fill:var(--card);stroke:var(--indigo);stroke-width:3}
+.d-orig{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:3 2}
+.shift{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+.t-m{fill:var(--muted)!important;font-size:12.5px}
+.t-b{font-weight:600;font-size:13.5px}
+.t-s{font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;font-size:15px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.flow{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:16px}
+.flow .card{font-size:15.5px;position:relative}
+.flow .card b{display:block;font-size:16px}
+.ctl{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.ctl .card{border-left:5px solid var(--amber)}
+.ctl .card.core{border-left-color:var(--green)}
+.badge{display:inline-block;font-size:12.5px;font-weight:600;border-radius:6px;padding:1px 7px;margin-left:6px;background:var(--amber-soft);color:var(--amber);vertical-align:2px}
+.where{font-size:14.5px;color:var(--muted);margin-top:6px!important}
+footer{margin-top:48px;color:var(--muted);font-size:15px;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--indigo)}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>How the event hub works</h1>
+  <p class="lead">One Google Sheet. One timer. Events are filled-in recipes, extras are plugins, and nothing is sent without a person seeing it first.</p>
+</header>
+
+<!-- 1 NOUNS -->
+<section aria-labelledby="s1">
+  <h2 id="s1"><span class="num">1</span>The parts</h2>
+  <p class="sub">Five nouns. Learn these and the rest follows.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <span class="tag">Recipe</span>
+      <h3>What happens, and when</h3>
+      <p>Steps, sessions and the lists they go to. Times are "start minus 14 days", not dates. Shareable, reusable.</p>
+      <p class="ex">Example: Leadership Program</p>
+    </div>
+    <div class="card">
+      <span class="tag">Event</span>
+      <h3>Who, where and which day</h3>
+      <p>One real run of a recipe: dates, rooms, the organiser, small changes for this run.</p>
+      <p class="ex">Example: Program Cohort 4, starts 2 Mar 2027</p>
+    </div>
+  </div>
+  <div class="join" aria-hidden="true">recipe + event → the hub works out real dates</div>
+
+  <div class="card">
+    <span class="tag">Plugins</span>
+    <h3>Everything optional is a plugin</h3>
+    <p>A recipe only names a plugin. If it is not in the recipe, it does not happen. Only admins can install a plugin.</p>
+    <div class="kind"><b>Actions</b> (do something)</div>
+    <div class="pills"><span class="pill">Send email</span><span class="pill">Calendar block</span></div>
+    <div class="kind"><b>Lists</b> (who gets it)</div>
+    <div class="pills"><span class="pill">Registration</span><span class="pill">Sheet list</span><span class="pill">Group address</span><span class="pill">Follow-up list</span><span class="pill">HR report</span></div>
+    <div class="kind"><b>Templates</b> (the wording)</div>
+    <div class="pills"><span class="pill">Google Doc</span><span class="pill">Gmail draft</span></div>
+    <div class="kind"><b>Trackers</b> (remember what happened)</div>
+    <div class="pills"><span class="pill">Identified surveys</span></div>
+    <p class="note" style="margin-top:12px">Later builds: check-in (who came), reply and bounce tracking.</p>
+  </div>
+  <div class="join" aria-hidden="true">all of it lives in</div>
+
+  <div class="hub">
+    <span class="tag">The hub Sheet</span>
+    <h3>One Google Sheet with its script</h3>
+    <div class="row">
+      <div class="tab"><b>Config tab</b><br>Recipes, events, plugin settings. You edit these.</div>
+      <div class="tab state"><b>State tabs</b><br>Who is registered, what was sent, who responded. The hub writes these. It remembers nothing else.</div>
+      <div class="tab"><b>One timer</b><br>Wakes the script every 15 minutes. Set up once with one click.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 TICK -->
+<section aria-labelledby="s2">
+  <h2 id="s2"><span class="num">2</span>One pass of the timer</h2>
+  <p class="sub">Every 15 minutes the hub does these six things, in this order. It stops by itself before Google's 6-minute limit and carries on next time.</p>
+  <ol class="steps">
+    <li><b>Wake up</b><span>The timer starts the script. No person involved.</span></li>
+    <li><b>Pick live events</b><span>Only events marked live. Drafts and paused events are skipped.</span></li>
+    <li><b>Work out what is due</b><span>Anchor plus offset ("start − 14 days"). Weekends and holidays move it: earlier if before the anchor, later if after.</span></li>
+    <li><b>Build the prepared list</b><span>For each due step: who gets it, the subject and the text, with <code>{{Column}}</code> filled in. A list gets one message each. A group address gets one shared message.</span></li>
+    <li class="person"><b>Send, or wait for approval</b><span>Default: the step waits in a queue for a one-click OK. Only steps set to auto go out by themselves.</span></li>
+    <li><b>Write results back</b><span>Sent, skipped or failed goes into the Sheet. Next pass reads it, so nothing is sent twice.</span></li>
+  </ol>
+  <p class="note">The amber step is where a person comes in. The hub never calls your HR system during a pass: it uses a saved copy of the list.</p>
+</section>
+
+<!-- 3 TIMELINE -->
+<section aria-labelledby="s3">
+  <h2 id="s3"><span class="num">3</span>Leadership Program, Cohort 4</h2>
+  <p class="sub">What the hub would do for the cohort that starts 2 Mar 2027, as the checking script prints it. Everything below waits for approval, except where noted.</p>
+
+  <figure>
+    <div class="scroll" role="region" aria-label="Timeline, scrolls sideways on small screens" tabindex="0">
+    <svg role="img" width="940" height="330" viewBox="0 0 940 330" aria-labelledby="tl-t tl-d">
+      <title id="tl-t">Timeline of the Cohort 4 programme, 16 February to 14 April 2027</title>
+      <desc id="tl-d">Three sessions on 2 March, 16 March and 30 March. Emails: welcome and manager note on 16 February, calendar block on 23 February , reminder on 12 March, session survey on 17 March, survey reminder to people who have not responded on 22 March, final survey on 14 April.</desc>
+      <!-- x = 40 + 14.5 * days since 16 Feb -->
+      <line class="ax" x1="30" y1="130" x2="905" y2="130"/>
+      <!-- sessions -->
+      <g>
+        <line class="lead-line" x1="243" y1="58" x2="243" y2="130"/>
+        <rect class="sess" x="236" y="48" width="14" height="14" transform="rotate(45 243 55)"/>
+        <text class="t-b" x="243" y="32" text-anchor="middle">Kickoff</text>
+        <text class="t-m" x="243" y="82" text-anchor="middle">2 Mar</text>
+
+        <line class="lead-line" x1="446" y1="58" x2="446" y2="130"/>
+        <rect class="sess" x="439" y="48" width="14" height="14" transform="rotate(45 446 55)"/>
+        <text class="t-b" x="446" y="32" text-anchor="middle">Workshop 2</text>
+        <text class="t-m" x="446" y="82" text-anchor="middle">16 Mar</text>
+
+        <line class="lead-line" x1="649" y1="58" x2="649" y2="130"/>
+        <rect class="sess" x="642" y="48" width="14" height="14" transform="rotate(45 649 55)"/>
+        <text class="t-b" x="649" y="32" text-anchor="middle">Workshop 3</text>
+        <text class="t-m" x="649" y="82" text-anchor="middle">30 Mar</text>
+      </g>
+      <!-- weekend shifts -->
+      <circle class="d-orig" cx="417" cy="130" r="7"/>
+      <path class="shift" d="M410 122 Q398 112 391 122"/>
+      <circle class="d-orig" cx="504" cy="130" r="7"/>
+      <path class="shift" d="M511 122 Q523 108 530 122"/>
+      <!-- step dots -->
+      <circle class="d-step" cx="40" cy="130" r="8"/>
+      <circle class="d-step" cx="141" cy="130" r="8"/>
+      <circle class="d-step" cx="388" cy="130" r="8"/>
+      <circle class="d-step" cx="460" cy="130" r="8"/>
+      <circle class="d-flup" cx="533" cy="130" r="8"/>
+      <circle class="d-step" cx="867" cy="130" r="8"/>
+      <!-- labels level 1 y=175, level 2 y=220, level 3 y=265 -->
+      <line class="lead-line" x1="40" y1="140" x2="40" y2="166"/>
+      <text class="t-b" x="40" y="180">16 Feb</text><text class="t-s" x="86" y="180">Welcome to leaders</text>
+      <line class="lead-line" x1="40" y1="140" x2="40" y2="211"/>
+      <text class="t-b" x="40" y="225">16 Feb</text><text class="t-s" x="86" y="225">Note to their managers</text>
+      <line class="lead-line" x1="141" y1="140" x2="141" y2="256"/>
+      <text class="t-b" x="141" y="270">23 Feb</text><text class="t-s" x="187" y="270">Calendar block for kickoff</text>
+      <line class="lead-line" x1="388" y1="140" x2="388" y2="166"/>
+      <text class="t-b" x="388" y="180">12 Mar</text><text class="t-s" x="434" y="180">Reminder for Workshop 2</text>
+      <text class="t-m" x="434" y="197">(Sunday 14 Mar moved to Friday)</text>
+      <line class="lead-line" x1="460" y1="140" x2="460" y2="211"/>
+      <text class="t-b" x="460" y="225">17 Mar</text><text class="t-s" x="506" y="225">Session survey, personal link</text>
+      <line class="lead-line" x1="533" y1="140" x2="533" y2="256"/>
+      <text class="t-b" x="533" y="270">22 Mar</text><text class="t-s" x="579" y="270">Reminder to non-responders only</text>
+      <text class="t-m" x="579" y="288">(Saturday 20 Mar moved to Monday)</text>
+      <line class="lead-line" x1="867" y1="140" x2="867" y2="166"/>
+      <text class="t-b" x="867" y="180" text-anchor="end">14 Apr</text>
+      <text class="t-s" x="867" y="197" text-anchor="end">Final survey to everyone</text>
+      <text class="t-m" x="867" y="214" text-anchor="end">auto in the recipe, approve here</text>
+    </svg>
+    </div>
+    <figcaption>Diamonds are sessions. Dots are emails or calendar blocks. Dashed rings show where a step would land on a weekend before the hub moved it.</figcaption>
+  </figure>
+  <p class="legend" aria-label="Legend">
+    <span><i style="background:var(--green)"></i>waits for your OK</span>
+    <span><i style="background:var(--card);border:3px solid var(--indigo);width:14px;height:14px"></i>goes only to people who have not responded</span>
+  </p>
+
+  <h3 style="margin-top:28px">Why the 22 March reminder knows who to skip</h3>
+  <p class="sub">One plugin writes, another reads. They meet in the Sheet.</p>
+  <div class="flow">
+    <div class="card"><b>17 Mar: survey email</b>Each leader gets their own link.</div>
+    <div class="card"><b>Identified surveys plugin <span class="badge" style="background:var(--green-soft);color:var(--green)">writes</span></b>Matches form answers to people. Records <code>responded</code> in the Sheet.</div>
+    <div class="card"><b>Follow-up list plugin <span class="badge" style="background:var(--indigo-soft);color:var(--indigo)">reads</span></b>All leaders minus everyone marked <code>responded</code>.</div>
+    <div class="card"><b>22 Mar: reminder</b>A normal email step, sent to that shorter list.</div>
+  </div>
+  <p class="note">If the survey plugin is not installed, the check before go-live stops the event. A reminder that reads nothing would email everyone.</p>
+</section>
+
+<!-- 4 CONTROL -->
+<section aria-labelledby="s4">
+  <h2 id="s4"><span class="num">4</span>Where you stay in control</h2>
+  <p class="sub">Rule: nothing is sent unseen. When the hub is unsure, it asks.</p>
+  <div class="ctl">
+    <div class="card core"><h3>Draft</h3><p>A new event does nothing. Going live shows a preview of every dated step first.</p><p class="where">You: look, fix, go live</p></div>
+    <div class="card core"><h3>Approve</h3><p>Each step waits in a queue. The screen shows the exact email that would go out. Auto is a choice you make per step.</p><p class="where">You: one click per step</p></div>
+    <div class="card"><h3>If late</h3><p>A step is overdue by more than 24 hours when the hub notices (for example, the event went live late). The step says ask, skip or send.</p><p class="where">You: decide, or it is skipped</p></div>
+    <div class="card core"><h3>Pause</h3><p>One switch per event stops everything for it. Every action is logged.</p><p class="where">You: flip it any time</p></div>
+    <div class="card core"><h3>Check before go-live</h3><p>One check catches wrong names, missing lists and personal fields in a group message before anything can run.</p><p class="where">You: fix what it flags</p></div>
+  </div>
+  <p class="note">Green edge: the core controls. "If late" is the one extra rule, for steps that are overdue.</p>
+</section>
+
+<footer>Based on the files in <code>recipes/</code>: <code>program.json</code>, <code>instances/program-cohort-4.json</code>, <code>RULES.md</code>, <code>preflight.py</code>. Dates are from running the check with today = 16 Dec 2026. The delivery box is blank on purpose: it is not designed.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "manifestVersion": 1,
+  "id": "google_doc",
+  "kind": "template",
+  "name": "Template from a Google Doc",
+  "version": "1.0.0",
+  "description": "Reads a Doc, returns {subject, html}. Shareable and reviewable by many people.",
+  "handler": "google_doc",
+  "settings": {
+    "type": "object",
+    "required": [
+      "ref"
+    ],
+    "properties": {
+      "ref": {
+        "type": "string",
+        "title": "Doc link"
+      }
+    }
+  },
+  "requires": {
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.readonly"
+    ]
+  }
+}

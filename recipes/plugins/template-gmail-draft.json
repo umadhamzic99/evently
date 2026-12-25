@@ -1,0 +1,26 @@
+{
+  "manifestVersion": 1,
+  "id": "gmail_draft",
+  "kind": "template",
+  "name": "Template from a Gmail draft",
+  "version": "1.0.0",
+  "description": "Reads a draft (with Gmail layout and images) from the mailbox running the hub, found by subject '[template] id'. Returns {subject, html, inlineImages}. Needs FULL Gmail access.",
+  "handler": "gmail_draft",
+  "settings": {
+    "type": "object",
+    "required": [
+      "ref"
+    ],
+    "properties": {
+      "ref": {
+        "type": "string",
+        "title": "Draft subject"
+      }
+    }
+  },
+  "requires": {
+    "scopes": [
+      "https://mail.google.com/"
+    ]
+  }
+}

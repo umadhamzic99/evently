@@ -1,0 +1,5 @@
+Subject: Tell us about {{event.name}}
+
+Hi {{First name}},
+
+Please share your overall feedback on {{event.name}}: {{survey.final}}

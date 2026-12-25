@@ -1,0 +1,5 @@
+Subject: How was {{event.name}}?
+
+Hi {{First name}},
+
+Thank you for coming. Your feedback shapes next year: {{survey.feedback}}

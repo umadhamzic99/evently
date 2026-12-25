@@ -1,0 +1,5 @@
+Subject: A place opened up for {{event.name}}
+
+Hi {{First name}},
+
+Good news: you are now registered for {{event.name}} on {{event.start}}.

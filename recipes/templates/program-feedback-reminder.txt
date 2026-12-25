@@ -1,0 +1,5 @@
+Subject: Reminder: your feedback on Workshop 2
+
+Hi {{First name}},
+
+A quick reminder: we would love your feedback on {{event.name}}. It takes two minutes: {{survey.session-feedback}}

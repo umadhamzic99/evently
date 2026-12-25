@@ -1,0 +1,16 @@
+{
+  "manifestVersion": 1,
+  "id": "pending",
+  "kind": "source",
+  "name": "Pending (follow-up list)",
+  "version": "1.0.0",
+  "description": "A derived list: people in a base list who have not yet responded to an identified survey. Computed when the step is due. Send to it like any other list.",
+  "handler": "pendingList",
+  "settings": {
+    "type": "object",
+    "properties": {}
+  },
+  "reads": [
+    "responded"
+  ]
+}

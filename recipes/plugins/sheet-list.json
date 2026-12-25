@@ -1,0 +1,21 @@
+{
+  "manifestVersion": 1,
+  "id": "sheet_list",
+  "kind": "source",
+  "name": "Sheet list",
+  "version": "1.0.0",
+  "description": "A list of individuals in a Sheet range. Each gets their own message, so names and personal fields work.",
+  "handler": "sheet_list",
+  "settings": {
+    "type": "object",
+    "required": [
+      "range"
+    ],
+    "properties": {
+      "range": {
+        "type": "string",
+        "title": "Sheet range, e.g. Speakers!A:C"
+      }
+    }
+  }
+}

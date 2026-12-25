@@ -1,0 +1,39 @@
+{
+  "manifestVersion": 1,
+  "id": "send_email",
+  "kind": "action",
+  "name": "Send email",
+  "version": "1.0.0",
+  "description": "Sends a template to a segment of the audience.",
+  "handler": "sendEmail",
+  "settings": {
+    "type": "object",
+    "required": [
+      "template"
+    ],
+    "properties": {
+      "template": {
+        "type": "string",
+        "title": "Email template",
+        "description": "name of a Doc or template row"
+      },
+      "subject": {
+        "type": "string",
+        "title": "Subject (overrides template)"
+      },
+      "replyTo": {
+        "type": "string",
+        "format": "email",
+        "title": "Reply-to address"
+      }
+    }
+  },
+  "requires": {
+    "scopes": [
+      "https://www.googleapis.com/auth/script.send_mail"
+    ]
+  },
+  "cost": {
+    "emailsPerRecipient": 1
+  }
+}

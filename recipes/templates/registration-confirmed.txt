@@ -1,0 +1,5 @@
+Subject: You are registered for {{event.name}}
+
+Hi {{First name}},
+
+You are in. {{event.name}} starts on {{event.start}}. Need to cancel? Reply to {{role.organiser}}.
