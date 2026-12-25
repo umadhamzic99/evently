@@ -49,9 +49,6 @@
     "timezone": {
       "type": "string"
     },
-    "registrationDeadline": {
-      "$ref": "#/$defs/date"
-    },
     "capacity": {
       "type": "integer",
       "minimum": 1,

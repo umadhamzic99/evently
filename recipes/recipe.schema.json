@@ -117,12 +117,6 @@
           },
           "duration": {
             "$ref": "#/$defs/duration"
-          },
-          "track": {
-            "type": "string"
-          },
-          "needsRoom": {
-            "type": "boolean"
           }
         }
       }
@@ -168,7 +162,7 @@
     },
     "relTime": {
       "type": "string",
-      "pattern": "^(start|end|deadline|session:[a-z0-9-]+)[+-]\\d+[mhdw]$",
+      "pattern": "^(start|end|session:[a-z0-9-]+)[+-]\\d+[mhdw]$",
       "description": "anchor + offset, e.g. start-14d, session:kickoff+1d"
     },
     "step": {

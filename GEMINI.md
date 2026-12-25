@@ -14,6 +14,9 @@ This project (**Evently**) is linked to the following Google NotebookLM notebook
   Set-Location "c:\Users\PCUser\Desktop\Evently"
   ```
 
+## Git Workflow
+- **All changes must be made on a branch.** Never commit directly to `main`. Always create a new branch before making or committing changes.
+
 ## Agent Guidelines
 1. **Grounded Context:**
    - Always reference and ground architecture, domain requirements, and design decisions in the `Event Management System` notebook.

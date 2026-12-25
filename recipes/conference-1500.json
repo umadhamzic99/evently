@@ -49,17 +49,13 @@
       "id": "track-a-1",
       "title": "Track A: talk 1",
       "at": "start+1d",
-      "duration": "45m",
-      "track": "A",
-      "needsRoom": true
+      "duration": "45m"
     },
     {
       "id": "track-b-1",
       "title": "Track B: talk 1",
       "at": "start+1d",
-      "duration": "45m",
-      "track": "B",
-      "needsRoom": true
+      "duration": "45m"
     }
   ],
   "steps": [

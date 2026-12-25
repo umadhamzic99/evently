@@ -7,3 +7,6 @@
 - **CLI Alias:** `evently`
 
 Whenever designing, planning, or writing code for this project, query the `Event Management System` notebook via the NotebookLM MCP server or `nlm query evently` for domain models, requirements, and reference material.
+
+## Git Workflow
+- **All changes must be made on a branch.** Never commit directly to `main`. Always create a new branch before making or committing changes.

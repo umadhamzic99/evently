@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from jsonschema import Draft202012Validator as V
 
 PH = re.compile(r'\{\{\s*([^{}]+?)\s*\}\}')  # {{Column Header}} or {{event.name}}
-REL = re.compile(r'^(start|end|deadline|session:([a-z0-9-]+?))([+-])(\d+)([mhdw])$')
+REL = re.compile(r'^(start|end|session:([a-z0-9-]+?))([+-])(\d+)([mhdw])$')
 UNIT = {'m': 'minutes', 'h': 'hours', 'd': 'days', 'w': 'weeks'}
 
 def load(f): return json.load(open(f))
@@ -25,9 +25,8 @@ def at_time(d, hhmm):
 def resolve(rel, recipe, inst, time=None):
     anchor, sid, sign, n, unit = REL.match(rel).groups()
     st = inst.get('startTime', '09:00')
-    if anchor in ('start', 'end', 'deadline'):
-        key = {'start': 'start', 'end': 'end', 'deadline': 'registrationDeadline'}[anchor]
-        base = at_time(date.fromisoformat(inst[key]), st)
+    if anchor in ('start', 'end'):
+        base = at_time(date.fromisoformat(inst[anchor]), st)
     else:
         s = next(x for x in recipe['sessions'] if x['id'] == sid)
         base = resolve(s['at'], recipe, inst)
